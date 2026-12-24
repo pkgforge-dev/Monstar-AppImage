@@ -19,9 +19,11 @@
 
 ---
 
-Unofficial AppImage of Monstar for Linux, packaged from [monstar-bin](https://aur.archlinux.org/packages/monstar-bin) with [quick-sharun](https://github.com/pkgforge-dev/Anylinux-AppImages/blob/main/useful-tools/quick-sharun.sh).
+Unofficial AppImage of Monstar for Linux, packaged from [upstream Linux releases](https://github.com/rockorager/monstar/releases/latest) with [quick-sharun](https://github.com/pkgforge-dev/Anylinux-AppImages/blob/main/useful-tools/quick-sharun.sh).
 
-Monstar is a terminal emulator built on libghostty and requires a Wayland session.
+Monstar is a terminal emulator built on libghostty. It runs natively on Wayland and automatically uses the bundled [12to11](https://github.com/pkgforge-dev/12to11) on X11.
+
+This package targets Monstar’s default CPU renderer. It does not bundle Vulkan drivers.
 
 **This AppImage bundles its dependencies and can run on older and musl-based Linux distributions.**
 

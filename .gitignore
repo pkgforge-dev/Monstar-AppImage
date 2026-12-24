@@ -1,5 +1,7 @@
-/AppDir/
+/AppDir/*
+!/AppDir/bin/
+/AppDir/bin/*
+!/AppDir/bin/x11-compat.hook
 /dist/
 /_test-app/
-/monstar-bin/
 *.AppImage*

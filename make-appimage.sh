@@ -2,41 +2,38 @@
 set -eu
 
 ARCH=$(uname -m)
-VERSION=$(pacman -Q monstar-bin | awk '{print $2; exit}')
-VERSION=${VERSION#*:}
-: "${VERSION:?missing monstar-bin version}"
-export ARCH VERSION
+export ARCH
 export OUTPATH=./dist
 export ADD_HOOKS=self-updater.hook
 export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|*$ARCH.AppImage.zsync"
 export ICON=/usr/share/icons/hicolor/scalable/apps/dev.rockorager.monstar.svg
 export DESKTOP=/usr/share/applications/dev.rockorager.monstar.desktop
 export MAIN_BIN=monstar
-export STRACE_BINARY=monstar
+export URUNTIME_PRELOAD=1
 
-# Monstar requires Wayland even when quick-sharun supplies Xvfb.
+# Dependency tracing runs Monstar before AppRun can source the X11 hook.
 XDG_RUNTIME_DIR=$(mktemp -d)
-export XDG_RUNTIME_DIR WAYLAND_DISPLAY=wayland-monstar
-weston --no-config --backend=headless --renderer=pixman --idle-time=0 \
-	--socket="$WAYLAND_DISPLAY" &
-weston_pid=$!
-trap 'kill "$weston_pid" 2>/dev/null || true; wait "$weston_pid" || true; rm -rf "$XDG_RUNTIME_DIR"' EXIT
-for attempt in 1 2 3 4 5; do
-	[ ! -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] || break
-	kill -0 "$weston_pid"
-	sleep 1
-done
-test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
-
-quick-sharun /usr/bin/monstar \
-	/usr/share/monstar \
-	/usr/share/terminfo/m \
-	/usr/share/licenses/monstar-bin
+export XDG_RUNTIME_DIR XDG_SESSION_TYPE=x11 WAYLAND_DISPLAY=
+unset WAYLAND_SOCKET
+trap 'rm -rf "$XDG_RUNTIME_DIR"' EXIT
+xvfb-run -d -w 0.5 -- sh -ec '
+	. ./AppDir/bin/x11-compat.hook
+	export STRACE_BINARY=monstar
+	export STRACE_FLAGS="-e /usr/bin/touch $XDG_RUNTIME_DIR/traced"
+	quick-sharun \
+		/usr/bin/monstar \
+		/usr/share/monstar \
+		/usr/share/terminfo/m \
+		/usr/share/licenses/monstar \
+		/usr/bin/12to11 \
+		/usr/share/licenses/12to11
+	test -f "$XDG_RUNTIME_DIR/traced"
+'
 
 # Desktop menus may hide the entry when monstar is absent from the host PATH.
 sed -i '/^TryExec=/d' ./AppDir/dev.rockorager.monstar.desktop
 test -s ./AppDir/share/terminfo/m/monstar
-test -s ./AppDir/share/licenses/monstar-bin/LICENSE
+test -s ./AppDir/share/licenses/monstar/LICENSE
 test -d ./AppDir/share/monstar/themes
 quick-sharun --make-appimage
 
