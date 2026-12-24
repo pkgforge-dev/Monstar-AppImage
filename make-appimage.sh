@@ -37,10 +37,17 @@ test -s ./AppDir/share/licenses/monstar/LICENSE
 test -d ./AppDir/share/monstar/themes
 quick-sharun --make-appimage
 
+# The child shell must see the host HOME even in portable mode.
+set -- ./dist/*.AppImage
+test "$#" -eq 1
+mkdir "$1.home"
+trap 'rm -rf "$XDG_RUNTIME_DIR" "$1.home"' EXIT
+
 # Verify a real PTY and the bundled terminal database in the child shell.
-unset TERMINFO
+unset REAL_HOME TERMINFO
 DISABLE_AUTO_UPDATES=1 quick-sharun --test ./dist/*.AppImage -e /bin/sh -ec '
 	test -t 0
+	test "$HOME" = "$REAL_HOME"
 	test "$TERM" = monstar
 	test -s "$TERMINFO/m/monstar"
 	infocmp -A "$TERMINFO" "$TERM" > "$XDG_RUNTIME_DIR/monstar.info"

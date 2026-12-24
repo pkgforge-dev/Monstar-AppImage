@@ -1,0 +1,23 @@
+diff --git a/src/App.zig b/src/App.zig
+index e33a116..fd9217c 100644
+--- a/src/App.zig
++++ b/src/App.zig
+@@ -2535,3 +2535,3 @@ fn spawnDetached(
+         if (pwd) |p| _ = linux.chdir(p.ptr);
+-        _ = linux.execve(path, argv, envp);
++        _ = std.c.execve(path, argv, envp);
+         linux.exit(127); // exec failed
+@@ -2732,3 +2732,3 @@ fn runPipeCommandChild(
+     const argv = [_:null]?[*:0]const u8{ "/bin/sh", "-c", command.ptr };
+-    _ = linux.execve("/bin/sh", &argv, envp);
++    _ = std.c.execve("/bin/sh", &argv, envp);
+     linux.exit(127);
+diff --git a/src/Pty.zig b/src/Pty.zig
+index 6d385dc..1bdcc03 100644
+--- a/src/Pty.zig
++++ b/src/Pty.zig
+@@ -140,3 +140,3 @@ pub fn spawn(
+         if (self.slave > 2) _ = linux.close(self.slave);
+-        _ = linux.execve(path, argv, envp);
++        _ = std.c.execve(path, argv, envp);
+         linux.exit(127); // exec failed
