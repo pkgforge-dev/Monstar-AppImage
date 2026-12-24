@@ -2,9 +2,9 @@
 
 # Monstar-AppImage 🐧
 
-[![GitHub Downloads](https://img.shields.io/github/downloads/sorubedo/Monstar-AppImage/total?logo=github&label=GitHub%20Downloads)](https://github.com/sorubedo/Monstar-AppImage/releases/latest)
-[![CI Build Status](https://github.com/sorubedo/Monstar-AppImage/actions/workflows/appimage.yml/badge.svg)](https://github.com/sorubedo/Monstar-AppImage/actions/workflows/appimage.yml)
-[![Latest Stable Release](https://img.shields.io/github/v/release/sorubedo/Monstar-AppImage)](https://github.com/sorubedo/Monstar-AppImage/releases/latest)
+[![GitHub Downloads](https://img.shields.io/github/downloads/pkgforge-dev/Monstar-AppImage/total?logo=github&label=GitHub%20Downloads)](https://github.com/pkgforge-dev/Monstar-AppImage/releases/latest)
+[![CI Build Status](https://github.com/pkgforge-dev/Monstar-AppImage/actions/workflows/appimage.yml/badge.svg)](https://github.com/pkgforge-dev/Monstar-AppImage/actions/workflows/appimage.yml)
+[![Latest Stable Release](https://img.shields.io/github/v/release/pkgforge-dev/Monstar-AppImage)](https://github.com/pkgforge-dev/Monstar-AppImage/releases/latest)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/rockorager/monstar/v1.5.0/dist/dev.rockorager.monstar.svg" width="128" />
@@ -13,7 +13,7 @@
 
 | Latest Stable Release | Upstream URL |
 | :---: | :---: |
-| [Click here](https://github.com/sorubedo/Monstar-AppImage/releases/latest) | [Click here](https://github.com/rockorager/monstar) |
+| [Click here](https://github.com/pkgforge-dev/Monstar-AppImage/releases/latest) | [Click here](https://github.com/rockorager/monstar) |
 
 </div>
 
