@@ -1,6 +1,12 @@
 #!/bin/sh
 set -eu
 
+arch=$(uname -m)
+set --
+if [ "$arch" != aarch64 ]; then
+	set -- zig
+fi
+
 pacman -Syu --needed --noconfirm \
 	dbus              \
 	fontconfig        \
@@ -23,7 +29,7 @@ pacman -Syu --needed --noconfirm \
 	vulkan-headers    \
 	wayland           \
 	wayland-protocols \
-	zig
+	"$@"
 
 get-debloated-pkgs --add-common --prefer-nano
 
@@ -31,6 +37,17 @@ patch_file=$PWD/monstar-execve.patch
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 cd "$tmpdir"
+
+# Arch Linux ARM still packages Zig 0.16. Monstar requires 0.17.
+if [ "$arch" = aarch64 ]; then
+	zig_version=0.17.1
+	zig_dir=zig-aarch64-linux-$zig_version
+	zig_sha=a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795
+	wget "https://ziglang.org/download/$zig_version/$zig_dir.tar.xz"
+	printf '%s  %s\n' "$zig_sha" "$zig_dir.tar.xz" | sha256sum -c -
+	tar -xJf "$zig_dir.tar.xz"
+	export PATH="$tmpdir/$zig_dir:$PATH"
+fi
 
 echo "Building Monstar..."
 repo=rockorager/monstar
