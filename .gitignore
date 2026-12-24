@@ -1,5 +1,6 @@
 /AppDir/
 /dist/
 /_test-app/
-/monstar-bin/
+/monstar/
+/12to11/
 *.AppImage*
