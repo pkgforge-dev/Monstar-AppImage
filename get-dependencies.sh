@@ -2,10 +2,6 @@
 set -eu
 
 arch=$(uname -m)
-set --
-if [ "$arch" != aarch64 ]; then
-	set -- zig
-fi
 
 pacman -Syu --needed --noconfirm \
 	dbus              \
@@ -28,26 +24,14 @@ pacman -Syu --needed --noconfirm \
 	ttf-dejavu        \
 	vulkan-headers    \
 	wayland           \
-	wayland-protocols \
-	"$@"
+	wayland-protocols
 
 get-debloated-pkgs --add-common --prefer-nano
 
-patch_file=$PWD/monstar-execve.patch
+patch_file=$PWD/patches/monstar-execve.patch
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 cd "$tmpdir"
-
-# Arch Linux ARM still packages Zig 0.16. Monstar requires 0.17.
-if [ "$arch" = aarch64 ]; then
-	zig_version=0.17.1
-	zig_dir=zig-aarch64-linux-$zig_version
-	zig_sha=a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795
-	wget "https://ziglang.org/download/$zig_version/$zig_dir.tar.xz"
-	printf '%s  %s\n' "$zig_sha" "$zig_dir.tar.xz" | sha256sum -c -
-	tar -xJf "$zig_dir.tar.xz"
-	export PATH="$tmpdir/$zig_dir:$PATH"
-fi
 
 echo "Building Monstar..."
 repo=rockorager/monstar
@@ -60,6 +44,13 @@ sha=$(printf '%s' "$release" | jq -er --arg file "$pkg.tar.gz" '
 wget "https://github.com/$repo/releases/download/v$version/$pkg.tar.gz"
 printf '%s  %s\n' "$sha" "$pkg.tar.gz" | sha256sum -c -
 tar -xzf "$pkg.tar.gz"
+
+zig_version=$(awk -F'"' '/minimum_zig_version/{print $2; exit}' "monstar-$version/build.zig.zon")
+zig_dir="zig-$arch-linux-$zig_version"
+wget "https://ziglang.org/download/$zig_version/$zig_dir.tar.xz"
+tar -xJf "$zig_dir.tar.xz"
+export PATH="$tmpdir/$zig_dir:$PATH"
+
 (
 	cd "monstar-$version"
 	# Let anylinux.so restore the host HOME for shells and commands.

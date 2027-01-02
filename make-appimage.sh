@@ -10,6 +10,7 @@ export ICON=/usr/share/icons/hicolor/scalable/apps/dev.rockorager.monstar.svg
 export DESKTOP=/usr/share/applications/dev.rockorager.monstar.desktop
 export MAIN_BIN=monstar
 export URUNTIME_PRELOAD=1
+export USE_HOST_DRIVERS=1
 
 # Dependency tracing runs Monstar before AppRun can source the X11 hook.
 XDG_RUNTIME_DIR=$(mktemp -d)
